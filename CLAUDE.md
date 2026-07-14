@@ -36,3 +36,12 @@ Claude Code がこのリポジトリで作業するときの文脈。これは�
 - **prompts/ はエージェント非依存に保つ**。サブエージェント等の Claude 固有概念を `prompts/*.md` に
   書かない。それらはこの `CLAUDE.md` に留め、`prompts/` はどのエージェントでも同じ結果を出す
   真実の源であり続ける。
+- **構造変更の自動検査（フック）**: `.claude/settings.json` の PostToolUse フックが、構造対象パス
+  （`prompts/` `templates/` `scripts/` 各エージェント入口 `examples/` `specs/` `memory/`
+  `README.md`）への Write / Edit の直後に `bash scripts/check.sh` を自動実行する。検査が NG なら
+  その内容がエージェントに即時フィードバックされるので、その場で直してから先へ進むこと。
+  - **品質ゲートの本体はあくまで `check.{sh,ps1}` と CI 側**。フックは気づきを前倒しする便利装置で、
+    Cursor 等フックの無い環境でも手動実行で同じ結論に至る（この退路を壊さない）。
+  - 検査は読み取り専用。**段階遷移（specify → plan 等）の自動起動はしない**——それは唯一の禁則だ。
+  - 前提は bash（Windows は Claude Code 標準の Git Bash）。個人環境でこの自動化だけ切りたければ、
+    `.claude/settings.local.json`（gitignore 済み）に `"disableAllHooks": true` を書く。

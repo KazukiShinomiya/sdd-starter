@@ -12,8 +12,10 @@
 - Windows PowerShell 5.1
 - GitHub Actions (ubuntu + windows)
 - shellcheck / PSScriptAnalyzer (CI lint)
+- Claude Code hooks (PostToolUse)
 
 ## Recent changes
 
+- 002-claude-hooks-automation: 構造対象パスへの書き込み直後に check.sh を自動実行するフックを .claude/settings.json に追加
 - 001-gate-self-verification: 検証ゲートの自己検証: NG注入の回帰テスト + 静的検査を CI に追加
 <!-- AUTO:END -->
