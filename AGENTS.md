@@ -8,9 +8,12 @@
 <!-- AUTO:BEGIN (managed by scripts/update-agent-context; manual edits here are overwritten) -->
 ## Active tech stack
 
-- (none yet)
+- bash
+- Windows PowerShell 5.1
+- GitHub Actions (ubuntu + windows)
+- shellcheck / PSScriptAnalyzer (CI lint)
 
 ## Recent changes
 
-- (none yet)
+- 001-gate-self-verification: 検証ゲートの自己検証: NG注入の回帰テスト + 静的検査を CI に追加
 <!-- AUTO:END -->

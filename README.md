@@ -219,7 +219,18 @@ bash scripts/check.sh          # macOS / Linux / git-bash
 .\scripts\check.ps1            # Windows PowerShell
 ```
 
-同じ検査が CI（`.github/workflows/check.yml`）でも走り、テンプレの構造的整合を守る。
+検査は三層＋静的検査で構成され、同じものが CI（`.github/workflows/check.yml`）でも
+ubuntu / Windows の両 OS で走る（品質ゲートの両肺主義）:
+
+| 層 | スクリプト | 何を守るか |
+|----|-----------|-----------|
+| 構造検査 | `check.{sh,ps1}` | 入口↔prompts の整合・テンプレ骨格・examples 鮮度・analyze / 事前条件ゲート |
+| パリティ | `test-parity.{sh,ps1}` | 採番・文脈更新ヘルパの bash↔PS 振る舞い等価性（golden 比較） |
+| ゲート回帰 | `test-gates.{sh,ps1}` | **check 自体の検知能力**——既知の欠陥を複製に注入し、確かに NG になることを検証 |
+| 静的検査 | shellcheck / PSScriptAnalyzer | 検査・補助スクリプト自身の記述品質（CI で実行。除外は `PSScriptAnalyzerSettings.psd1` に理由付きで集約） |
+
+ゲート回帰テストは作業ツリーを汚さない——リポジトリの一時複製に対して欠陥を注入し、
+ケースごとに複製を作り直す。ゲートを改修して検知が退行すれば、この層が CI で捕まえる。
 
 ---
 

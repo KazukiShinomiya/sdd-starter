@@ -14,6 +14,13 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+# Also move the PROCESS working directory (what .NET APIs resolve relative paths against).
+# Set-Location only moves the PowerShell provider location; a relative path handed to
+# [System.IO.File]::ReadAllText would otherwise resolve against the caller's cwd and
+# silently read a DIFFERENT tree when this script is invoked from outside the repo root.
+# (Found by test-gates: the template-sync gate went blind in a sandboxed copy.)
+# This mirrors the bash lung's `cd "$root"`.
+[System.Environment]::CurrentDirectory = $root
 $fail = $false
 function Fail($m) { Write-Host "NG: $m"; $script:fail = $true }
 function Pass($m) { Write-Host "OK: $m" }
