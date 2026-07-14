@@ -240,6 +240,9 @@ ubuntu / Windows の両 OS で走る（品質ゲートの両肺主義）:
 テンプレ自身の装置（examples・メタ検査・説明文書）を片付ける。残す/リセット/片付けるの
 切り分け手順は [**採用ガイド（docs/adopting.md）**](./docs/adopting.md) にまとめてある。
 
+移行後もテンプレ側の改善（ゲート追加等）は取り込める——版数は `TEMPLATE_VERSION`、
+変更の中身と下流への影響は [CHANGELOG.md](./CHANGELOG.md)、取り込み手順は採用ガイドの §6 を見よ。
+
 ---
 
 ## 貢献
