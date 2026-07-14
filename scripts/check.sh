@@ -8,7 +8,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$root"
+cd "$root" || exit 1
 fail=0
 err() { echo "NG: $*" >&2; fail=1; }
 ok()  { echo "OK: $*"; }
@@ -23,7 +23,7 @@ check_agent() {
   local present
   present="$(for f in "$dir"/*"$suffix"; do
     [ -e "$f" ] || continue
-    b="$(basename "$f")"; echo "${b%$suffix}"
+    b="$(basename "$f")"; echo "${b%"$suffix"}"
   done | sort)"
   if [ "$present" = "$cmds" ]; then
     ok "$label: 全コマンド一致（$n 本）"
@@ -54,7 +54,7 @@ check_self_ref() {
   local label="$1" dir="$2" suffix="$3"
   for f in "$dir"/*"$suffix"; do
     [ -e "$f" ] || continue
-    b="$(basename "$f")"; name="${b%$suffix}"
+    b="$(basename "$f")"; name="${b%"$suffix"}"
     grep -qE "prompts/${name}\.md([^a-z]|\$)" "$f" \
       || { err "$label: 入口 $b が自分の prompt（prompts/${name}.md）を参照していない"; mismatch=1; }
   done

@@ -1,8 +1,10 @@
 name: check
 
 # テンプレートの整合性を CI で守る（bash 系・PowerShell 系の両肺で検証）。
-#   - check     : 入口とロジック（prompts/）の対応・リンク切れ・テンプレ参照・prompts 構造
+#   - check      : 入口とロジック（prompts/）の対応・リンク切れ・テンプレ参照・prompts 構造
 #   - test-parity: new-feature / update-agent-context の bash↔PS 振る舞い等価性（golden 比較）
+#   - test-gates : check 自体の検知能力の回帰テスト（既知の欠陥を注入し NG になることを検証）
+#   - lint       : 検査・補助スクリプト自体の静的検査（shellcheck / PSScriptAnalyzer）
 # bash 系は ubuntu、PowerShell 系は Windows PowerShell 5.1（本テンプレが主対象とする環境）で走らせ、
 # 片系統だけ壊れて CI を素通りする事故を防ぐ。
 on:
@@ -20,6 +22,10 @@ jobs:
         run: bash scripts/check.sh
       - name: パリティテスト (bash)
         run: bash scripts/test-parity.sh
+      - name: ゲート回帰テスト (bash)
+        run: bash scripts/test-gates.sh
+      - name: 静的検査 (shellcheck)
+        run: shellcheck scripts/*.sh
 
   windows:
     runs-on: windows-latest
@@ -31,3 +37,20 @@ jobs:
       - name: パリティテスト (Windows PowerShell 5.1)
         shell: powershell
         run: .\scripts\test-parity.ps1
+      - name: ゲート回帰テスト (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\scripts\test-gates.ps1
+      - name: 静的検査 (PSScriptAnalyzer)
+        shell: powershell
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null
+            Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+            Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          }
+          $r = Invoke-ScriptAnalyzer -Path scripts -Settings PSScriptAnalyzerSettings.psd1
+          if ($r) {
+            $r | Format-Table RuleName, ScriptName, Line, Message -AutoSize | Out-String -Width 200 | Write-Host
+            exit 1
+          }
+          Write-Host "PSScriptAnalyzer: no findings"
