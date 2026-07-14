@@ -100,3 +100,32 @@ Remove-Item -Recurse -Force examples, docs/quickstart.md, docs/adopting.md, CONT
   ```
 
 ここから先は、もうテンプレではなく**君のプロダクト**だ。
+
+## 6. テンプレ更新の取り込み（任意・随時）
+
+テンプレ側では品質ゲートやスクリプトが育ち続ける。取り込みたくなったら:
+
+1. **上流を参照に追加**（初回のみ）:
+   ```bash
+   git remote add template https://github.com/KazukiShinomiya/sdd-starter.git
+   git fetch template
+   ```
+2. **何が変わったかを知る**: 手元の `TEMPLATE_VERSION`（clone 時点の版が残っている）と
+   上流の版を比べ、`CHANGELOG.md` の該当区間を読む。各版の「下流への影響」が判断材料だ。
+   ```bash
+   git show template/main:TEMPLATE_VERSION   # 上流の現版
+   git show template/main:CHANGELOG.md       # 変更記録
+   ```
+3. **装置だけを選択的に取り込む**。取り込んでよいのは **ワークフローの装置**——
+   `scripts/` `prompts/` `templates/` `.github/workflows/` と各エージェント入口:
+   ```bash
+   git checkout template/main -- scripts/ prompts/ templates/ .github/workflows/
+   ```
+   **取り込んではいけないもの**: `specs/`（君の成果物）・`memory/constitution.md`（君の憲法）・
+   `CLAUDE.md` / `AGENTS.md`（君のプロジェクト文脈）・§3 で片付けた examples 等。
+   これらが差分に混ざったら checkout の対象から外せ。
+4. **検査で確認して締める**: `bash scripts/check.sh`（と、取り込んだなら `test-gates.sh`）が
+   緑であることを確認し、`TEMPLATE_VERSION` を上流の値に合わせてコミットする。
+
+メジャー版の取り込みは CHANGELOG の指示（骨格の追従が要る）に従い、一機能分の作業として
+ブランチを切って行うとよい。
