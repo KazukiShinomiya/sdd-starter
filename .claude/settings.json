@@ -1,0 +1,187 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(prompts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(prompts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(templates/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(templates/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(scripts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(scripts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(.claude/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(.claude/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(.cursor/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(.cursor/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(.github/prompts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(.github/prompts/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(.gemini/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(.gemini/commands/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(examples/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(examples/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(specs/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(specs/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(memory/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(memory/**)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(README.md)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          },
+          {
+            "type": "command",
+            "if": "Write(README.md)",
+            "command": "bash scripts/check.sh || exit 2",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "構造検査 (check.sh) を実行中…"
+          }
+        ]
+      }
+    ]
+  }
+}
