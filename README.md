@@ -121,7 +121,7 @@ sdd-starter/
 │       ├── spec.md
 │       ├── plan.md
 │       ├── tasks.md
-│       └── analyze-report.md   #   /analyze の検証結果（check が CRITICAL=0 をゲート）
+│       └── analyze-report.md   #   /analyze の検証結果（check が CRITICAL=0 と入力の鮮度をゲート）
 ├── examples/                  # 動作例（ドッグフード）
 │   ├── url-shortener/         #   Web API + DB のフル工程（constitution〜tasks + 補助成果物）
 │   ├── toc-generator/         #   小さな CLI の最短経路（spec → plan → tasks）
@@ -224,7 +224,7 @@ ubuntu / Windows の両 OS で走る（品質ゲートの両肺主義）:
 
 | 層 | スクリプト | 何を守るか |
 |----|-----------|-----------|
-| 構造検査 | `check.{sh,ps1}` | 入口↔prompts の整合・テンプレ骨格・examples 鮮度・analyze / 事前条件ゲート |
+| 構造検査 | `check.{sh,ps1}` | 入口↔prompts の整合・テンプレ骨格・examples 鮮度・analyze ゲート（CRITICAL=0 ＋入力の鮮度）・事前条件ゲート |
 | パリティ | `test-parity.{sh,ps1}` | 採番・文脈更新ヘルパの bash↔PS 振る舞い等価性（golden 比較） |
 | ゲート回帰 | `test-gates.{sh,ps1}` | **check 自体の検知能力**——既知の欠陥を複製に注入し、確かに NG になることを検証 |
 | 静的検査 | shellcheck / PSScriptAnalyzer | 検査・補助スクリプト自身の記述品質（CI で実行。除外は `PSScriptAnalyzerSettings.psd1` に理由付きで集約） |

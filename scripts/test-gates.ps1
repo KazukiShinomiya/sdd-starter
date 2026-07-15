@@ -79,6 +79,17 @@ function Expect-Ng($label, $needle, $sb) {
   }
 }
 
+# Positive-side assertion: a copy that SHOULD pass (e.g. the backward-compat skip path)
+# must exit 0. Guards the "passes on purpose" routes, not just defect detection.
+function Expect-Ok($label, $sb) {
+  $r = Invoke-Check $sb
+  if ($r.Code -eq 0) { Pass $label }
+  else {
+    Fail "${label}: expected pass but check failed"
+    @($r.Text -split "`n") | ForEach-Object { Write-Host "      $_" }
+  }
+}
+
 try {
   # --- baseline: an unmodified copy must pass (also validates sandbox construction) ---
   $sb = New-Sandbox
@@ -148,6 +159,22 @@ try {
   $sb = New-Sandbox
   Add-TrailingLine (Join-Path $sb 'examples\url-shortener\spec.md') '- [NEEDS CLARIFICATION: injected by gate regression test]'
   Expect-Ng "precondition: detects a plan silently ignoring the marker" "(no silent ignoring)" $sb
+
+  # --- case 12: analyze freshness — inputs changed after the report was generated (stale) ---
+  $sb = New-Sandbox
+  Add-TrailingLine (Join-Path $sb 'examples\library-loan\spec.md') '<!-- injected by gate regression test -->'
+  Expect-Ng "analyze freshness: detects a stale report" "(stale)" $sb
+
+  # --- case 13: analyze freshness — malformed ANALYZE-INPUTS line (a field is missing) ---
+  $sb = New-Sandbox
+  $rp = Join-Path $sb 'examples\library-loan\analyze-report.md'
+  Set-Utf8 $rp ((Get-Utf8 $rp) -replace ' tasks=[0-9a-f]+', '')
+  Expect-Ng "analyze freshness: detects a malformed fingerprint line" "ANALYZE-INPUTS line is malformed" $sb
+
+  # --- case 14: analyze freshness — a report without the fingerprint line passes (backward compat) ---
+  $sb = New-Sandbox
+  Remove-MatchingLine (Join-Path $sb 'examples\library-loan\analyze-report.md') '^ANALYZE-INPUTS '
+  Expect-Ok "analyze freshness: no fingerprint = skip (backward compat)" $sb
 }
 finally {
   Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
@@ -155,5 +182,5 @@ finally {
 
 Write-Host ""
 if ($fail) { Write-Host "Gate regression test FAILED. See the NG items above."; exit 1 }
-Write-Host "All gate regression tests passed (baseline + 11 defect cases)."
+Write-Host "All gate regression tests passed (baseline + 13 defect cases + 1 backward-compat)."
 exit 0
