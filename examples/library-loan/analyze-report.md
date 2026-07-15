@@ -35,4 +35,5 @@
 
 ## 機械可読サマリ
 
+ANALYZE-INPUTS spec=74aa8a9c16cf70114f589517ef58fe0cf77ccaec plan=6e5d325beeebad5180b4bdc5d3f937fc4b775d62 tasks=12bf7aff2d56f02cc84c1cf8f1dc29f9736a0a57
 ANALYZE-SUMMARY critical=0 warning=1 info=1

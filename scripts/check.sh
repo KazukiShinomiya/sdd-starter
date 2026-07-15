@@ -150,7 +150,11 @@ done
 # を吐く。その結果を specs/NNN-*/analyze-report.md（examples も同様）に保存する運用とし、
 # レポートが在れば CRITICAL=0 を必須ゲートにする。レポートが無い機能は無風で通る
 # （analyze 未実行＝その段階に未到達。各ブランチ/PR の独立性を保つ）。
+# 鮮度照合は入力の内容指紋を git hash-object で比べる（mtime は git が保存せず CI で無効なため不採用）。
+# git 不在時は鮮度だけ degrade（素通り＋一度だけ告知）——CRITICAL=0 等の既存検査は無依存のまま。
 abroken=0
+have_git=0; command -v git >/dev/null 2>&1 && have_git=1
+git_noted=0
 check_analyze_report() {
   local f="$1"
   [ -f "$f" ] || return 0
@@ -167,11 +171,36 @@ check_analyze_report() {
   if [ "$crit" -ne 0 ]; then
     err "analyze ゲート: $f は CRITICAL=$crit（着手前に解消すべき指摘が残っている）"; abroken=1
   fi
+
+  # 鮮度照合: ANALYZE-INPUTS 行（入力の内容指紋）があれば、記録値と現物のハッシュを照合する。
+  # 行が無ければ素通り（後方互換）。行はあるが形式不正なら NG（保存の不備）。
+  local inputs
+  inputs="$(grep -E '^ANALYZE-INPUTS ' "$f" | tail -n1)"
+  [ -z "$inputs" ] && return
+  if [ "$have_git" -eq 0 ]; then
+    [ "$git_noted" -eq 0 ] && { ok "analyze 鮮度: git 不在のため鮮度検査を省略（degrade）"; git_noted=1; }
+    return
+  fi
+  if ! echo "$inputs" | grep -qE '^ANALYZE-INPUTS spec=[0-9a-f]{40} plan=[0-9a-f]{40} tasks=[0-9a-f]{40}[[:space:]]*$'; then
+    err "analyze 鮮度: $f の ANALYZE-INPUTS 行の形式が不正: $inputs"; abroken=1; return
+  fi
+  local dir name recorded current
+  dir="$(dirname "$f")"
+  for name in spec plan tasks; do
+    recorded="$(echo "$inputs" | sed -E "s/.*${name}=([0-9a-f]{40}).*/\1/")"
+    if [ ! -f "$dir/$name.md" ]; then
+      err "analyze 鮮度: $f は $name.md を記録しているが現物が無い（陳腐化）。再 analyze せよ"; abroken=1; continue
+    fi
+    current="$(git hash-object "$dir/$name.md")"
+    if [ "$recorded" != "$current" ]; then
+      err "analyze 鮮度: $f は $name.md が生成時から変化（陳腐化）。再 analyze せよ"; abroken=1
+    fi
+  done
 }
 for f in specs/*/analyze-report.md examples/*/analyze-report.md; do
   check_analyze_report "$f"
 done
-[ "$abroken" -eq 0 ] && ok "analyze レポート: 保存済みは全て CRITICAL=0（無ければ素通り）"
+[ "$abroken" -eq 0 ] && ok "analyze レポート: 保存済みは CRITICAL=0 かつ入力と鮮度一致（無ければ素通り）"
 
 # 段階入口の事前条件ゲート（条件付き・example 非依存）。
 # 思想は analyze ゲートと同型——「未解決ゼロの強制」ではなく「黙殺の禁止／追跡ある先送りは許す」。

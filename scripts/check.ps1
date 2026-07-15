@@ -163,7 +163,21 @@ if (-not $ebroken) { Pass "examples track the template skeleton (required headin
 # "ANALYZE-SUMMARY critical=N warning=N info=N". The report is persisted to
 # specs/NNN-*/analyze-report.md (examples likewise); when present, CRITICAL=0 is required.
 # Features without a report pass untouched (analyze not yet run), keeping branch/PR independence.
+# Freshness compares input content fingerprints via `git hash-object` (mtime is not stored by git
+# and is uniform after a fresh clone/CI, so it is unusable). git absent -> skip freshness (degrade).
 $abroken = $false
+$script:haveGit = [bool](Get-Command git -ErrorAction SilentlyContinue)
+$script:gitNoted = $false
+# Isolate the native git call: under $ErrorActionPreference='Stop' a native command's stderr can
+# be promoted to a terminating error, so localize to 'Continue' and judge by $LASTEXITCODE.
+function Get-GitHashObject($path) {
+  $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try {
+    $h = & git hash-object $path 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
+    return (@($h) | Select-Object -First 1)
+  } finally { $ErrorActionPreference = $old }
+}
 function Check-AnalyzeReport($file) {
   if (-not (Test-Path $file)) { return }
   $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
@@ -182,6 +196,33 @@ function Check-AnalyzeReport($file) {
     Fail "analyze gate: $file has CRITICAL=$crit (resolve blocking findings before implementation)"
     $script:abroken = $true
   }
+
+  # Freshness: if an ANALYZE-INPUTS line is present, compare recorded fingerprints to the current
+  # files. Absent line -> skip (backward compat). Present but malformed -> NG (persistence defect).
+  $inputs = $lines | Where-Object { $_ -match '^ANALYZE-INPUTS ' } | Select-Object -Last 1
+  if (-not $inputs) { return }
+  if (-not $script:haveGit) {
+    if (-not $script:gitNoted) { Pass "analyze freshness: git not found; skipping freshness check (degrade)"; $script:gitNoted = $true }
+    return
+  }
+  if ($inputs -notmatch '^ANALYZE-INPUTS spec=([0-9a-f]{40}) plan=([0-9a-f]{40}) tasks=([0-9a-f]{40})\s*$') {
+    Fail "analyze freshness: $file ANALYZE-INPUTS line is malformed: $inputs"
+    $script:abroken = $true; return
+  }
+  $recorded = @{ spec = $Matches[1]; plan = $Matches[2]; tasks = $Matches[3] }
+  $rdir = Split-Path -Parent $file
+  foreach ($name in @('spec','plan','tasks')) {
+    $path = Join-Path $rdir "$name.md"
+    if (-not (Test-Path $path)) {
+      Fail "analyze freshness: $file records $name.md but the file is gone (stale); re-run analyze"
+      $script:abroken = $true; continue
+    }
+    $current = Get-GitHashObject $path
+    if ($recorded[$name] -ne $current) {
+      Fail "analyze freshness: $file $name.md changed since the report was generated (stale); re-run analyze"
+      $script:abroken = $true
+    }
+  }
 }
 foreach ($dir in @('specs','examples')) {
   if (-not (Test-Path $dir)) { continue }
@@ -189,7 +230,7 @@ foreach ($dir in @('specs','examples')) {
     Check-AnalyzeReport (Join-Path $d.FullName "analyze-report.md")
   }
 }
-if (-not $abroken) { Pass "analyze report: every persisted one is CRITICAL=0 (absent = skip)" }
+if (-not $abroken) { Pass "analyze report: every persisted one is CRITICAL=0 and inputs are fresh (absent = skip)" }
 
 # Stage-entry precondition gate (conditional, example-independent).
 # Same spirit as the analyze gate: not "zero unresolved" but "no silent ignoring;

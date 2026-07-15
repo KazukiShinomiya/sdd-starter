@@ -46,6 +46,20 @@ expect_ng() {
   fi
 }
 
+# 複製内で check.sh を実行し、EXIT 0（通ること）を検証する。無改変以外の「通るべき」経路
+# （後方互換で素通りする等）を積極的に守るための陽性側アサーション。
+expect_ok() {
+  local label="$1" sb="$2"
+  local out code
+  out="$(bash "$sb/scripts/check.sh" 2>&1)"; code=$?
+  if [ "$code" -eq 0 ]; then
+    ok "$label"
+  else
+    err "$label: 通ることを期待したが check が失敗した"
+    printf '%s\n' "$out" | sed 's/^/      /' >&2
+  fi
+}
+
 # --- ベースライン: 無改変の複製は check を通ること（サンドボックス構築自体の検証を兼ねる） ---
 sb="$(make_sandbox)"
 out="$(bash "$sb/scripts/check.sh" 2>&1)"; code=$?
@@ -115,6 +129,21 @@ sb="$(make_sandbox)"
 printf -- '- [NEEDS CLARIFICATION: 回帰テストが注入した未解決事項]\n' >> "$sb/examples/url-shortener/spec.md"
 expect_ng "事前条件: plan の黙殺を検知" "黙殺の禁止" "$sb"
 
+# --- ケース12: analyze 鮮度 — 検証後に入力が変わった（陳腐化） ---
+sb="$(make_sandbox)"
+printf '\n<!-- 回帰テストが注入した変更 -->\n' >> "$sb/examples/library-loan/spec.md"
+expect_ng "analyze 鮮度: 陳腐化を検知" "陳腐化" "$sb"
+
+# --- ケース13: analyze 鮮度 — ANALYZE-INPUTS 行の形式不正（項目欠け） ---
+sb="$(make_sandbox)"
+sed -i 's/ tasks=[0-9a-f]*//' "$sb/examples/library-loan/analyze-report.md"
+expect_ng "analyze 鮮度: 指紋行の形式不正を検知" "ANALYZE-INPUTS 行の形式が不正" "$sb"
+
+# --- ケース14: analyze 鮮度 — 指紋行の無い report は素通り（後方互換） ---
+sb="$(make_sandbox)"
+sed -i '/^ANALYZE-INPUTS /d' "$sb/examples/library-loan/analyze-report.md"
+expect_ok "analyze 鮮度: 指紋無しは素通り（後方互換）" "$sb"
+
 echo ""
 if [ "$fail" -ne 0 ]; then echo "ゲート回帰テスト失敗。上の NG を確認せよ。" >&2; exit 1; fi
-echo "ゲート回帰テスト全通過（ベースライン + 欠陥11ケース）。"
+echo "ゲート回帰テスト全通過（ベースライン + 欠陥13ケース + 後方互換1）。"
