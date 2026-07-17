@@ -17,6 +17,7 @@
 
 ## Recent changes
 
+- 005-hook-cwd-independence: フック起動コマンドを ${CLAUDE_PROJECT_DIR} プレースホルダで CWD 非依存化（22 エントリ・起動方法のみ変更）
 - 004-analyze-freshness-gate: analyze-report の鮮度を git hash-object の内容ハッシュで検査するゲートを両肺に追加（mtime は不採用）
 - 002-claude-hooks-automation: 構造対象パスへの書き込み直後に check.sh を自動実行するフックを .claude/settings.json に追加
 - 001-gate-self-verification: 検証ゲートの自己検証: NG注入の回帰テスト + 静的検査を CI に追加
