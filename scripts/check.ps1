@@ -3,7 +3,7 @@
   Check the structural integrity of the template (zero-dependency, read-only).
 .DESCRIPTION
   Mirrors scripts/check.sh for Windows. Verifies that:
-    - each of the 4 agent entry dirs matches prompts/ exactly (no missing/extra),
+    - each of the 8 agent entry dirs matches prompts/ exactly (no missing/extra),
     - every entry references an existing prompts/*.md (no broken links),
     - every *-template.md reference resolves,
     - any analyze-report.md present has CRITICAL=0 (verification-output persistence gate).
@@ -42,13 +42,34 @@ function Check-Agent($label, $dir, $suffix) {
     }
   }
 }
+# Nested layout (one command = one folder, e.g. .agents/skills/<cmd>/SKILL.md).
+# The folder name is taken as the command name.
+function Check-AgentNested($label, $dir, $file) {
+  $present = Get-ChildItem $dir -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName $file) } |
+    ForEach-Object { $_.Name } | Sort-Object
+  $diff = Compare-Object $cmds $present
+  if (-not $diff) {
+    Pass "${label}: all commands match ($($cmds.Count))"
+  } else {
+    Fail "${label}: command set differs from prompts/"
+    $diff | ForEach-Object {
+      $side = if ($_.SideIndicator -eq '<=') { 'prompts only' } else { 'entry only' }
+      Write-Host "      [$side] $($_.InputObject)"
+    }
+  }
+}
 Check-Agent "claude" ".claude/commands" ".md"
 Check-Agent "cursor" ".cursor/commands" ".md"
 Check-Agent "github" ".github/prompts"  ".prompt.md"
 Check-Agent "gemini" ".gemini/commands" ".toml"
+Check-Agent "windsurf" ".windsurf/workflows" ".md"
+Check-Agent "opencode" ".opencode/commands" ".md"
+Check-Agent "qwen" ".qwen/commands" ".md"
+Check-AgentNested "codex" ".agents/skills" "SKILL.md"
 
 # Entries must reference existing prompts/*.md
-$refs = Get-ChildItem -Recurse -File .claude, .cursor, .github, .gemini |
+$refs = Get-ChildItem -Recurse -File .claude, .cursor, .github, .gemini, .windsurf, .opencode, .qwen, .agents |
   Select-String -Pattern 'prompts/[a-z]+\.md' -AllMatches |
   ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
 $broken = $false
@@ -69,10 +90,27 @@ function Check-SelfRef($label, $dir, $suffix) {
     }
   }
 }
+# Nested-layout mis-wiring guard (folder name must match the referenced prompt).
+function Check-SelfRefNested($label, $dir, $file) {
+  foreach ($d in Get-ChildItem $dir -Directory -ErrorAction SilentlyContinue) {
+    $p = Join-Path $d.FullName $file
+    if (-not (Test-Path $p)) { continue }
+    $name = $d.Name
+    $body = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
+    if ($body -notmatch "prompts/$name\.md([^a-z]|$)") {
+      Fail "${label}: entry $name/$file does not reference its own prompt (prompts/$name.md)"
+      $script:mismatch = $true
+    }
+  }
+}
 Check-SelfRef "claude" ".claude/commands" ".md"
 Check-SelfRef "cursor" ".cursor/commands" ".md"
 Check-SelfRef "github" ".github/prompts"  ".prompt.md"
 Check-SelfRef "gemini" ".gemini/commands" ".toml"
+Check-SelfRef "windsurf" ".windsurf/workflows" ".md"
+Check-SelfRef "opencode" ".opencode/commands" ".md"
+Check-SelfRef "qwen" ".qwen/commands" ".md"
+Check-SelfRefNested "codex" ".agents/skills" "SKILL.md"
 if (-not $mismatch) { Pass "each entry references its own prompt" }
 
 # *-template.md references must resolve
