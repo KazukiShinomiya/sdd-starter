@@ -46,3 +46,13 @@ Claude Code がこのリポジトリで作業するときの文脈。これは�
   - 検査は読み取り専用。**段階遷移（specify → plan 等）の自動起動はしない**——それは唯一の禁則だ。
   - 前提は bash（Windows は Claude Code 標準の Git Bash）。個人環境でこの自動化だけ切りたければ、
     `.claude/settings.local.json`（gitignore 済み）に `"disableAllHooks": true` を書く。
+- **限定 skill 実験（specs/007）**: `.claude/skills/` に **status / analyze の2つだけ**を
+  同名 skill として展開している。同名 skill はコマンドより優先されるため、Claude Code では
+  `/status`・`/analyze` の実体が skill 側になり（同じ `prompts/*.md` を読む薄いラッパゆえ
+  結論は不変）、文脈上有用ならモデル判断の**自発起動**が加わる。境界は三層:
+  ①自発起動が許されるのはこの2コマンドの実行まで（結果を根拠に他の SDD 段階を起動しない）
+  ②analyze のレポート保存は**保存前にユーザーの承認**を得る（読み取りは skill の自由・
+  書き込みは人間の承認）③他9コマンドは skill 化しない——全面 skill 化は自律起動が
+  SDD の教育的価値と衝突するため見送り済み（2026-06-05 の決着）。戻し方: `.claude/skills/`
+  を削除するだけで完全復元。skills は品質ゲートの入口整合検査（11コマンド全対応前提）の
+  対象外の意図的サブセット。
