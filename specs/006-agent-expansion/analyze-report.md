@@ -60,9 +60,15 @@ implement 段階の進捗更新で tasks.md が変化し、鮮度ゲートが陳
 完了の定義・トレーサビリティ表に変更なし。spec / plan は内容ハッシュ不変。
 初回の照合結果と指摘(INFO 2件)はそのまま有効。
 
+## 再検証2(2026-07-18・着地時)
+
+T-52 完了記録(CI 緑の事実)と spec ステータスの Implemented 化で tasks.md / spec.md が
+再度変化。いずれも進捗・状態の記録のみで、要求・AC・設計・タスク定義に変更なし。
+照合結果と指摘は引き続き有効。
+
 ## サマリ
 
 CRITICAL なし。着手を妨げる問題は無い。
 
-ANALYZE-INPUTS spec=add89a1fff7dc7f12042e672d328b87ef8aa4d4d plan=f5767032e5211ded401e9faf8588c9bbdce02856 tasks=6c54c669d63ac56edbcfa16ca3dffd9bcb1db5aa
+ANALYZE-INPUTS spec=3d6d24ebb88be4e6bdf7aa14ab8de0dbb9f6b72b plan=f5767032e5211ded401e9faf8588c9bbdce02856 tasks=08fe475a6e3f74d89b317a1244ca37cf28f68e60
 ANALYZE-SUMMARY critical=0 warning=0 info=2
