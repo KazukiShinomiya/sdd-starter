@@ -94,10 +94,13 @@
   - TEMPLATE_VERSION 1.0.0 → 1.1.0、CHANGELOG に機能追加として記録。
   - 完了の定義: 両ファイルが更新され、版の意味(後方互換の機能追加=マイナー)と
     整合している。
-- [ ] **T-52** 最終検証と着地  依存: T-30, T-31, T-50, T-51
+- [x] **T-52** 最終検証と着地  依存: T-30, T-31, T-50, T-51
   - bash 肺全検査(check / test-gates / test-parity)緑 → push → PR → CI
     (ubuntu + windows)緑を確認。
   - 完了の定義: CI 両ジョブ緑(これをもって AC-2.1 / AC-2.3 の PowerShell 側を確定)。
+  - **実施記録(2026-07-18)**: bash 肺3検査すべて EXIT 0 → コミット `d93b48b` →
+    PR #12 → CI 両ジョブ緑(linux 16s / windows 43s・shellcheck / PSScriptAnalyzer 込み)。
+    AC-2.1 / AC-2.3 の PowerShell 側は T-31 のローカル実走(実 PS 5.1)と CI の両方で確定。
 
 ---
 
