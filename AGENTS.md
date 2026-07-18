@@ -17,11 +17,11 @@
 
 ## Recent changes
 
+- 007-claude-skills-experiment: 限定 skill 実験: /status・/analyze を .claude/skills に同名展開（自発起動可・analyze は保存前承認・段階遷移の起動禁止）——Claude 固有領域に閉じた2コマンド限定の別実験
 - 006-agent-expansion: 対応エージェントを8種に拡充（Windsurf/.windsurf/workflows・opencode/.opencode/commands・Qwen/.qwen/commands・Codex/.agents/skills）——入口は薄いラッパのみ・両肺ゲート拡張
 - 005-hook-cwd-independence: フックを if 全廃の単一エントリに集約し発火と起動を CWD 非依存化（毎回検査・${CLAUDE_PROJECT_DIR} 起動）
 - 004-analyze-freshness-gate: analyze-report の鮮度を git hash-object の内容ハッシュで検査するゲートを両肺に追加（mtime は不採用）
 - 002-claude-hooks-automation: 構造対象パスへの書き込み直後に check.sh を自動実行するフックを .claude/settings.json に追加
-- 001-gate-self-verification: 検証ゲートの自己検証: NG注入の回帰テスト + 静的検査を CI に追加
 <!-- AUTO:END -->
 
 ## 憲法の扱い（テンプレ本体の開発）
