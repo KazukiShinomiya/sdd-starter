@@ -130,7 +130,11 @@ sdd-starter/
 ├── .claude/commands/          # Claude Code用の入口（薄いラッパ）
 ├── .cursor/commands/          # Cursor用の入口
 ├── .github/prompts/           # GitHub Copilot用の入口
-└── .gemini/commands/          # Gemini CLI用の入口
+├── .gemini/commands/          # Gemini CLI用の入口
+├── .windsurf/workflows/       # Windsurf用の入口
+├── .opencode/commands/        # opencode用の入口
+├── .qwen/commands/            # Qwen Code用の入口
+└── .agents/skills/            # Codex用の入口（skills形式・1コマンド=1フォルダ）
 ```
 
 **設計の核**: ロジックは `prompts/` に一元化されている。
@@ -186,6 +190,15 @@ sdd-starter/
 | Cursor | `.cursor/commands/*.md` | プレーン Markdown | コマンドに続けて記述 |
 | GitHub Copilot | `.github/prompts/*.prompt.md` | frontmatter + 本文 | `${input:...}` |
 | Gemini CLI | `.gemini/commands/*.toml` | TOML | `{{args}}` |
+| Windsurf | `.windsurf/workflows/*.md` | frontmatter + 本文 | コマンドに続けて記述 |
+| opencode | `.opencode/commands/*.md` | frontmatter + 本文 | `$ARGUMENTS` |
+| Qwen Code | `.qwen/commands/*.md` | frontmatter + 本文 | `{{args}}` |
+| Codex | `.agents/skills/<cmd>/SKILL.md` | skills（1コマンド=1フォルダ） | 明示要求の文脈から |
+
+Codex のみ呼び出しの勝手が異なる: スラッシュコマンドでなく **skills**（`/skills` からの
+明示選択、または `$` での言及）で入口を開く。SKILL.md の description には「ユーザーが
+明示的に求めたときだけ使う」と絞りを入れてあり、タスク内容からの自動起動で SDD の
+段階が勝手に走ることを避けている。
 
 入口の無いツールでも、`prompts/*.md` をそのまま渡せば同じ手順を再現できる。
 

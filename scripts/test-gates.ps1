@@ -175,6 +175,16 @@ try {
   $sb = New-Sandbox
   Remove-MatchingLine (Join-Path $sb 'examples\library-loan\analyze-report.md') '^ANALYZE-INPUTS '
   Expect-Ok "analyze freshness: no fingerprint = skip (backward compat)" $sb
+
+  # --- case 15: entry set (new agent, flat layout: windsurf) — an entry file goes missing ---
+  $sb = New-Sandbox
+  Remove-Item (Join-Path $sb '.windsurf\workflows\status.md')
+  Expect-Ng "entry set (windsurf): detects a missing entry" "windsurf: command set differs from prompts/" $sb
+
+  # --- case 16: entry set (new agent, nested layout: codex) — a skill folder goes missing ---
+  $sb = New-Sandbox
+  Remove-Item -Recurse (Join-Path $sb '.agents\skills\status')
+  Expect-Ng "entry set (codex): detects a missing skill folder" "codex: command set differs from prompts/" $sb
 }
 finally {
   Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
@@ -182,5 +192,5 @@ finally {
 
 Write-Host ""
 if ($fail) { Write-Host "Gate regression test FAILED. See the NG items above."; exit 1 }
-Write-Host "All gate regression tests passed (baseline + 13 defect cases + 1 backward-compat)."
+Write-Host "All gate regression tests passed (baseline + 15 defect cases + 1 backward-compat)."
 exit 0

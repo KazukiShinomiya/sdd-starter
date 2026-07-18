@@ -14,6 +14,24 @@
 
 ---
 
+## 1.1.0 — 2026-07-18
+
+対応エージェントを8種に拡充（specs/006）:
+
+- 新規入口 44 本: Windsurf（`.windsurf/workflows/*.md`）/ opencode（`.opencode/commands/*.md`）/
+  Qwen Code（`.qwen/commands/*.md`・TOML でなく現行標準の Markdown）/
+  Codex（`.agents/skills/<cmd>/SKILL.md`・skills 形式。カスタムプロンプトは公式非推奨のため不採用）。
+  いずれも `prompts/*.md` を参照する薄いラッパのみ（ロジック複製ゼロ）。
+- 品質ゲート両肺を8エージェント対応に拡張: 平坦型は既存 `check_agent`/`check_self_ref` の
+  呼び出し追加、ネスト型（Codex）は `check_agent_nested`/`check_self_ref_nested` を新設。
+  リンク切れ走査の対象に新4ディレクトリを追加。
+- ゲート回帰テストに欠陥注入2ケース追加（windsurf 入口欠落・codex スキルフォルダ欠落）＝
+  欠陥15ケース + 後方互換1。
+- 入口形式の根拠（公式文書との照合記録）は `specs/006-agent-expansion/research.md`。
+
+下流への影響: マイナー（機能追加・後方互換）。取り込めば新4エージェントからも同じ
+ワークフローが使える。既存4エージェントの入口・prompts/ に変更なし。
+
 ## 1.0.0 — 2026-07-14
 
 初の版数付け。この時点のテンプレの到達点:

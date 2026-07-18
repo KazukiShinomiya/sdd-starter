@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # テンプレートの構造的整合性を検査する（ゼロ依存・読み取り専用）。
 # CI でも手元でも使う。問題があれば NG を列挙して非ゼロ終了する。
-#   - 4エージェントの入口が prompts/ と過不足なく対応しているか
+#   - 8エージェントの入口が prompts/ と過不足なく対応しているか
 #   - 入口 → prompts/ のリンク切れが無いか
 #   - *-template.md への参照のリンク切れが無いか
 #   - analyze-report.md があれば CRITICAL=0 か（検証成果の保存運用ゲート）
@@ -33,17 +33,38 @@ check_agent() {
     echo "    入口のみに存在:";     comm -13 <(echo "$cmds") <(echo "$present") | sed 's/^/      /'
   fi
 }
+# ネスト型（1コマンド=1フォルダ。例: .agents/skills/<cmd>/SKILL.md）の集合照合。
+# フォルダ名をコマンド名とみなす。
+check_agent_nested() {
+  local label="$1" dir="$2" file="$3"
+  local present
+  present="$(for d in "$dir"/*/; do
+    [ -e "$d$file" ] || continue
+    basename "$d"
+  done | sort)"
+  if [ "$present" = "$cmds" ]; then
+    ok "$label: 全コマンド一致（$n 本）"
+  else
+    err "$label: コマンド集合が prompts/ と不一致"
+    echo "    prompts のみに存在:"; comm -23 <(echo "$cmds") <(echo "$present") | sed 's/^/      /'
+    echo "    入口のみに存在:";     comm -13 <(echo "$cmds") <(echo "$present") | sed 's/^/      /'
+  fi
+}
 check_agent "claude" ".claude/commands" ".md"
 check_agent "cursor" ".cursor/commands" ".md"
 check_agent "github" ".github/prompts"  ".prompt.md"
 check_agent "gemini" ".gemini/commands" ".toml"
+check_agent "windsurf" ".windsurf/workflows" ".md"
+check_agent "opencode" ".opencode/commands" ".md"
+check_agent "qwen" ".qwen/commands" ".md"
+check_agent_nested "codex" ".agents/skills" "SKILL.md"
 
 # 入口が参照する prompts/*.md が実在するか（リンク切れ検査）
 broken=0
 while IFS= read -r ref; do
   [ -z "$ref" ] && continue
   [ -f "$ref" ] || { err "リンク切れ: 入口が存在しない $ref を参照している"; broken=1; }
-done < <(grep -rhoE "prompts/[a-z]+\.md" .claude .cursor .github .gemini | sort -u)
+done < <(grep -rhoE "prompts/[a-z]+\.md" .claude .cursor .github .gemini .windsurf .opencode .qwen .agents | sort -u)
 [ "$broken" -eq 0 ] && ok "入口 → prompts のリンク切れなし"
 
 # 各入口が「自分と同名の」prompts/*.md を参照しているか（取り違え検知）。
@@ -59,10 +80,25 @@ check_self_ref() {
       || { err "$label: 入口 $b が自分の prompt（prompts/${name}.md）を参照していない"; mismatch=1; }
   done
 }
+# ネスト型の取り違え検査（フォルダ名と同名の prompt を参照しているか）。
+check_self_ref_nested() {
+  local label="$1" dir="$2" file="$3"
+  for d in "$dir"/*/; do
+    [ -e "$d$file" ] || continue
+    local name
+    name="$(basename "$d")"
+    grep -qE "prompts/${name}\.md([^a-z]|\$)" "$d$file" \
+      || { err "$label: 入口 $name/$file が自分の prompt（prompts/${name}.md）を参照していない"; mismatch=1; }
+  done
+}
 check_self_ref "claude" ".claude/commands" ".md"
 check_self_ref "cursor" ".cursor/commands" ".md"
 check_self_ref "github" ".github/prompts"  ".prompt.md"
 check_self_ref "gemini" ".gemini/commands" ".toml"
+check_self_ref "windsurf" ".windsurf/workflows" ".md"
+check_self_ref "opencode" ".opencode/commands" ".md"
+check_self_ref "qwen" ".qwen/commands" ".md"
+check_self_ref_nested "codex" ".agents/skills" "SKILL.md"
 [ "$mismatch" -eq 0 ] && ok "入口は各々自分の prompt を参照している"
 
 # *-template.md への参照が実在するか

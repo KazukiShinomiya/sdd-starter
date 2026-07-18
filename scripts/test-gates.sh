@@ -144,6 +144,16 @@ sb="$(make_sandbox)"
 sed -i '/^ANALYZE-INPUTS /d' "$sb/examples/library-loan/analyze-report.md"
 expect_ok "analyze 鮮度: 指紋無しは素通り（後方互換）" "$sb"
 
+# --- ケース15: 入口整合（新エージェント・平坦型代表 windsurf）— 入口の欠落 ---
+sb="$(make_sandbox)"
+rm "$sb/.windsurf/workflows/status.md"
+expect_ng "入口整合(windsurf): 入口の欠落を検知" "windsurf: コマンド集合が prompts/ と不一致" "$sb"
+
+# --- ケース16: 入口整合（新エージェント・ネスト型 codex）— スキルフォルダの欠落 ---
+sb="$(make_sandbox)"
+rm -r "$sb/.agents/skills/status"
+expect_ng "入口整合(codex): スキルフォルダの欠落を検知" "codex: コマンド集合が prompts/ と不一致" "$sb"
+
 echo ""
 if [ "$fail" -ne 0 ]; then echo "ゲート回帰テスト失敗。上の NG を確認せよ。" >&2; exit 1; fi
-echo "ゲート回帰テスト全通過（ベースライン + 欠陥13ケース + 後方互換1）。"
+echo "ゲート回帰テスト全通過（ベースライン + 欠陥15ケース + 後方互換1）。"

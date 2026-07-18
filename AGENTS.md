@@ -17,6 +17,7 @@
 
 ## Recent changes
 
+- 006-agent-expansion: 対応エージェントを8種に拡充（Windsurf/.windsurf/workflows・opencode/.opencode/commands・Qwen/.qwen/commands・Codex/.agents/skills）——入口は薄いラッパのみ・両肺ゲート拡張
 - 005-hook-cwd-independence: フックを if 全廃の単一エントリに集約し発火と起動を CWD 非依存化（毎回検査・${CLAUDE_PROJECT_DIR} 起動）
 - 004-analyze-freshness-gate: analyze-report の鮮度を git hash-object の内容ハッシュで検査するゲートを両肺に追加（mtime は不採用）
 - 002-claude-hooks-automation: 構造対象パスへの書き込み直後に check.sh を自動実行するフックを .claude/settings.json に追加
