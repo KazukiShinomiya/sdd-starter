@@ -70,9 +70,15 @@ INFO-1 の同名優先は実機で観測どおり(CLAUDE.md 記載と一致)、I
 起きず1回目の自然な依頼で発火(AC-1.2 成立)。AC-2.3 の保存前承認も実測(本再検証節の保存
 自体がユーザー承認後の書き込み)。指摘の件数・重大度は変更しない(対応不要の記録として維持)。
 
+## 再検証(2026-07-19・T-30 着地時)
+
+spec ヘッダの Implemented 化と tasks T-30 実施記録(PR #13・CI 緑)の追記で両ファイルが
+変化し、鮮度ゲートが検知したため再照合。AC・スコープ・設計判断・トレーサビリティ表に
+変更なし(ステータス表記と着地記録のみ)。照合結果・指摘とも有効のまま。
+
 ## サマリ
 
 CRITICAL なし。着手を妨げる問題は無い。
 
-ANALYZE-INPUTS spec=346bf983cc880055dee536a249b3d5a9746d72da plan=8cc3cf6ea4fe80ddf233faca57f42a077e966c38 tasks=20353cb2d02721e1fd91cab8ae330053ccfe2245
+ANALYZE-INPUTS spec=4ac333d37235cf1efc66c81022eba7a9898a1e63 plan=8cc3cf6ea4fe80ddf233faca57f42a077e966c38 tasks=95772bdd80962c4f886eae306bf7f11f3fe7b401
 ANALYZE-SUMMARY critical=0 warning=0 info=2

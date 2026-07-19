@@ -67,9 +67,12 @@
 
 ## フェーズ4: 着地
 
-- [ ] **T-30** push → PR → CI 緑 → マージ  依存: T-20
+- [x] **T-30** push → PR → CI 緑 → マージ  依存: T-20
   - 完了の定義: CI 両ジョブ緑・rebase マージ・ブランチ削除。spec ステータスを
     Implemented に。
+  - **実施記録(2026-07-19)**: push → PR #13 → CI 両ジョブ緑(linux 17s / windows 51s)。
+    spec ステータスを Implemented 化。本記録コミットの CI 緑を確認後に rebase マージ・
+    ブランチ削除(006 と同じ2周方式)。
 
 ---
 
