@@ -61,9 +61,18 @@ INFO tasks:T-20 — 自発起動(AC-1.2 の「自然な依頼」)の発火はモ
 タスクの定義・依存・完了の定義・トレーサビリティ表に変更なし。spec / plan は内容ハッシュ
 不変。照合結果と指摘(INFO 2件)はそのまま有効。
 
+## 再検証(2026-07-19・T-20 完了後)
+
+T-20 実施記録の追記で tasks.md が変化し、鮮度ゲートが検知したため再照合。タスクの定義・
+依存・完了の定義・トレーサビリティ表に変更なし(追記は T-20 の観測記録のみ)。spec / plan は
+内容ハッシュ不変。照合結果と指摘は有効のまま、今回の実機観測が INFO 2件を実質解消した:
+INFO-1 の同名優先は実機で観測どおり(CLAUDE.md 記載と一致)、INFO-2 で懸念した自発不発火は
+起きず1回目の自然な依頼で発火(AC-1.2 成立)。AC-2.3 の保存前承認も実測(本再検証節の保存
+自体がユーザー承認後の書き込み)。指摘の件数・重大度は変更しない(対応不要の記録として維持)。
+
 ## サマリ
 
 CRITICAL なし。着手を妨げる問題は無い。
 
-ANALYZE-INPUTS spec=346bf983cc880055dee536a249b3d5a9746d72da plan=8cc3cf6ea4fe80ddf233faca57f42a077e966c38 tasks=33e7ec4c3543802ca085f648e39315ea00650fce
+ANALYZE-INPUTS spec=346bf983cc880055dee536a249b3d5a9746d72da plan=8cc3cf6ea4fe80ddf233faca57f42a077e966c38 tasks=20353cb2d02721e1fd91cab8ae330053ccfe2245
 ANALYZE-SUMMARY critical=0 warning=0 info=2
