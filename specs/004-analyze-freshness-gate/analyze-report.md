@@ -29,7 +29,13 @@
 - plan §6 Constitution Check が運用原則5つ（両肺・ゼロ依存・真実の源 prompts・1機能1ブランチ・
   自律実行の禁則）に照合済みで、違反なし。生きた `[NEEDS CLARIFICATION]` は残っていない。
 
+## 再検証（2026-07-19・spec ヘッダの訂正のみ）
+
+spec ヘッダのステータスを Clarified → Implemented に訂正（PR #10 マージ時の更新漏れ。
+2026-07-19 の status 走査で発見）。変更はヘッダ1行のみで、AC・スコープ・§8 の確定内容に
+変化なし。plan / tasks は内容ハッシュ不変。照合結果・指摘とも有効のまま。
+
 ## 機械可読サマリ
 
-ANALYZE-INPUTS spec=0c0b72f78662c45ee6b5d9b3928124d65115f052 plan=9b73932437f4e2691b78cdb13b07144160e03b75 tasks=8d7c83d51455940df6d77c338cd5562172afdd55
+ANALYZE-INPUTS spec=df53c6bda81e01536535b5c97dfa4c06c9c6cd9d plan=9b73932437f4e2691b78cdb13b07144160e03b75 tasks=8d7c83d51455940df6d77c338cd5562172afdd55
 ANALYZE-SUMMARY critical=0 warning=0 info=1
