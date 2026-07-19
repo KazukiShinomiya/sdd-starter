@@ -128,6 +128,7 @@ sdd-starter/
 │   └── library-loan/          #   messy な現実: constitution〜tasks。/clarify で曖昧さを潰し /amend で仕様変更が走る工程
 ├── .github/workflows/         # CI（テンプレの構造的整合性を自動検査）
 ├── .claude/commands/          # Claude Code用の入口（薄いラッパ）
+├── .claude/skills/            # Claude Code用の追加入口（status/analyze の2つのみ・自発起動可）
 ├── .cursor/commands/          # Cursor用の入口
 ├── .github/prompts/           # GitHub Copilot用の入口
 ├── .gemini/commands/          # Gemini CLI用の入口
@@ -179,6 +180,12 @@ sdd-starter/
 /status           # specs/ 全体の進捗（どの機能がどの段階か）を俯瞰
 /taskstoissues    # tasks.md を課題トラッカー用の issue ドラフトに変換
 ```
+
+なお読み取り系の `/status`・`/analyze` は同名 skill（`.claude/skills/`）としても展開して
+あり、Claude Code では skill 側が実体になる（結論は同じ）。進捗や整合性を自然な言葉で
+尋ねたとき、スラッシュなしでも自発起動することがある——読み取りのみで、analyze の
+レポート保存は保存前に承認を求める。段階遷移（specify → plan 等）を勝手に起動することは
+ない。不要なら `.claude/skills/` を削除すれば従来のコマンドのみに戻る。
 
 ### その他のエージェント
 
