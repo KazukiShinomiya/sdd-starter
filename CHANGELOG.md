@@ -14,6 +14,24 @@
 
 ---
 
+## 1.2.0 — 2026-07-19
+
+Claude Code 向けの限定 skill 入口を追加（specs/007）:
+
+- `.claude/skills/{status,analyze}/SKILL.md` の2本を同名 skill として展開。Claude Code では
+  同名 skill がコマンドより優先されるため `/status`・`/analyze` の実体が skill 側になり
+  （同じ `prompts/*.md` を読む薄いラッパゆえ結論は不変）、文脈上有用なときの
+  **モデル判断による自発起動**が加わる。
+- 境界は三層: ①自発起動は2コマンドの実行まで（他 SDD 段階の起動・連鎖はしない）
+  ②analyze のレポート保存は保存前にユーザー承認 ③他9コマンドは skill 化しない
+  （全面 skill 化は自律起動が SDD の教育的価値と衝突するため見送り済み）。
+- skills は品質ゲートの入口整合検査（11コマンド全対応前提）の対象外の意図的サブセット。
+  実験の観測記録は `specs/007-claude-skills-experiment/tasks.md` T-20。
+
+**下流への影響**: Claude Code 利用時のみ、進捗・整合性の問いに status / analyze が自発起動
+することがある（読み取り系のみ・保存は承認制）。不要なら `.claude/skills/` の削除だけで
+完全に元へ戻る。他エージェントは skills を読まないため無風。
+
 ## 1.1.0 — 2026-07-18
 
 対応エージェントを8種に拡充（specs/006）:
